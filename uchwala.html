@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator uchwał Gliwickiego Szczepu „Twierdza”</title>
+
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #222;
+            background: #f4f5f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+        }
+
+        .app {
+            max-width: 1320px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.05fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #ddd;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 22px;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 17px;
+        }
+
+        h3 {
+            margin: 16px 0 8px;
+            font-size: 15px;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            font-size: 13px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #bbb;
+            background: #fff;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 64px;
+            resize: vertical;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 12px;
+        }
+
+        .votes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        textarea::placeholder,
+        input::placeholder {
+            color: #888;
+            opacity: 1;
+        }
+
+        .muted {
+            color: #666;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .section {
+            padding: 12px 0;
+            border-top: 1px solid #ddd;
+        }
+
+        .entry {
+            margin: 8px 0;
+            padding: 8px 0 8px 12px;
+            border-left: 2px solid #ddd;
+        }
+
+        .entry-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .entry-top label {
+            flex: 1;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .buttons {
+            margin-top: 12px;
+        }
+
+        button {
+            margin: 5px 4px 5px 0;
+            padding: 9px 13px;
+            border: 1px solid #555;
+            background: #222;
+            color: #fff;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            background: #fff;
+            color: #222;
+        }
+
+        button.remove {
+            padding: 5px 8px;
+            border-color: #c99;
+            background: #fff;
+            color: #922;
+        }
+
+        .paper {
+            min-height: 760px;
+            padding: 38px 42px;
+            background: #fff;
+            color: #000;
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.35;
+        }
+
+        .paper .place {
+            margin-bottom: 18px;
+            text-align: right;
+        }
+
+        .paper .masthead {
+            text-align: left;
+        }
+
+        .paper .title {
+            margin: 20px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .paper .matter {
+            margin: 16px 0 24px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .paper .opening {
+            margin: 12px 0;
+        }
+
+        .paper .clause {
+            margin: 10px 0 10px 18px;
+            text-indent: -18px;
+        }
+
+        .paper .meeting {
+            margin-top: 22px;
+            font-size: 10pt;
+        }
+
+        .paper .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 48px;
+            font-size: 10pt;
+            text-align: center;
+        }
+
+        .paper .signline {
+            margin-bottom: 5px;
+        }
+
+        .paper .attachment {
+            margin-top: 22px;
+            font-size: 10pt;
+        }
+
+        .paper p {
+            margin: 5px 0;
+        }
+
+        .paper .blank {
+            color: #777;
+            font-style: italic;
+        }
+
+        @media (max-width: 850px) {
+            body {
+                padding: 10px;
+            }
+
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .paper {
+                padding: 24px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: #fff;
+            }
+
+            .app {
+                display: block;
+                max-width: none;
+            }
+
+            .controls,
+            .preview-title {
+                display: none !important;
+            }
+
+            .panel {
+                padding: 0;
+                border: 0;
+            }
+
+            .paper {
+                min-height: 0;
+                padding: 0;
+                font-size: 12pt;
+            }
+
+            .paper .blank {
+                color: #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <section class="panel controls">
+            <h1>Generator uchwał Gliwickiego Szczepu „Twierdza”</h1>
+            <p class="muted">
+                Uzupełnij dane i treść paragrafów. Podgląd po prawej aktualizuje się na bieżąco.
+                Wpisy są zapisywane lokalnie w tej przeglądarce.
+            </p>
+
+            <div class="grid">
+                <div>
+                    <label for="organ">Organ podejmujący uchwałę</label>
+                    <select id="organ">
+                        <option value="komenda">Komenda Szczepu</option>
+                        <option value="rada">Rada Szczepu</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="number">Numer uchwały</label>
+                    <input id="number" type="text" value="1">
+                </div>
+                <div>
+                    <label for="date">Data podjęcia</label>
+                    <input id="date" type="date">
+                </div>
+                <div>
+                    <label for="city">Miejscowość</label>
+                    <input id="city" type="text" placeholder="np. Gliwice">
+                </div>
+                <div>
+                    <label for="meetingDate">Data posiedzenia (jeśli inna)</label>
+                    <input id="meetingDate" type="date">
+                </div>
+            </div>
+
+            <label for="subject">W sprawie</label>
+            <input
+                id="subject"
+                type="text"
+                placeholder="np. przyjęcia planu pracy szczepu na rok harcerski 2026/2027"
+            >
+
+            <label for="basis">Podstawa / umocowanie (np. paragraf Konstytucji Szczepu)</label>
+            <textarea
+                id="basis"
+                placeholder="Na podstawie § [paragraf] ust. [ustęp] Konstytucji Gliwickiego Szczepu „Twierdza”"
+            ></textarea>
+
+            <label for="preamble">Wprowadzenie przed paragrafami (opcjonalnie)</label>
+            <textarea
+                id="preamble"
+                placeholder="np. po zapoznaniu się z projektem planu pracy"
+            ></textarea>
+
+            <div class="section">
+                <h3>Treść uchwały</h3>
+                <p class="muted">
+                    Dodawaj paragrafy i wpisuj ich treść. Numeracja aktualizuje się automatycznie.
+                </p>
+                <div id="clauses"></div>
+                <button id="addClause" type="button" class="secondary">
+                    + Dodaj paragraf
+                </button>
+            </div>
+
+            <div class="votes-grid">
+                <div>
+                    <label for="votedYes">Głosy za</label>
+                    <input id="votedYes" type="number" min="0" step="1" placeholder="liczba">
+                </div>
+                <div>
+                    <label for="votedNo">Głosy przeciw</label>
+                    <input id="votedNo" type="number" min="0" step="1" placeholder="liczba">
+                </div>
+                <div>
+                    <label for="votedAbstain">Głosy wstrzymujące się</label>
+                    <input id="votedAbstain" type="number" min="0" step="1" placeholder="liczba">
+                </div>
+                <div>
+                    <label for="placeMeeting">Miejsce posiedzenia</label>
+                    <input id="placeMeeting" type="text" placeholder="w miejscowości">
+                </div>
+            </div>
+
+            <label for="attachment">Załącznik (opcjonalnie)</label>
+            <input
+                id="attachment"
+                type="text"
+                placeholder="np. Plan pracy szczepu na rok harcerski 2026/2027"
+            >
+
+            <div class="buttons">
+                <button id="copy">Kopiuj uchwałę do Worda</button>
+                <button id="print" class="secondary">Drukuj / Zapisz jako PDF</button>
+                <button id="clear" class="secondary">Wyczyść formularz</button>
+            </div>
+
+            <p id="status" class="muted" aria-live="polite"></p>
+            <p class="muted">
+                To wzór redakcyjny. Sprawdź przed użyciem, czy podstawa i tryb podjęcia
+                uchwały są zgodne z Konstytucją Szczepu oraz właściwymi dokumentami ZHP.
+            </p>
+        </section>
+
+        <section class="panel">
+            <h2 class="preview-title">Podgląd dokumentu</h2>
+            <div id="preview" class="paper"></div>
+        </section>
+    </div>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const STORAGE_KEY = "twierdza_uchwala_generator_v2";
+        const PREVIOUS_STORAGE_KEY = "twierdza_uchwala_generator_v1";
+        const SCOUT_NAME = "Gliwicki Szczep „Twierdza”";
+        const ORGANIZATIONAL_HEADER = [
+            "ZHP Chorągiew Śląska",
+            "Hufiec Ziemi Gliwickiej",
+            SCOUT_NAME,
+        ];
+
+        function getToday() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, "0");
+            const day = String(today.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+        $("date").value = getToday();
+
+        function getDateParts(value) {
+            const date = value ? new Date(`${value}T12:00:00`) : new Date();
+
+            return {
+                day: String(date.getDate()).padStart(2, "0"),
+                month: String(date.getMonth() + 1).padStart(2, "0"),
+                year: date.getFullYear(),
+            };
+        }
+
+        function formatPolishDate(value) {
+            if (!value) return "[data]";
+
+            const date = new Date(`${value}T12:00:00`);
+            const months = [
+                "stycznia",
+                "lutego",
+                "marca",
+                "kwietnia",
+                "maja",
+                "czerwca",
+                "lipca",
+                "sierpnia",
+                "września",
+                "października",
+                "listopada",
+                "grudnia",
+            ];
+
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} r.`;
+        }
+
+        function escapeHtml(value) {
+            const characters = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+            };
+
+            return String(value ?? "").replace(/[&<>"']/g, (character) => characters[character]);
+        }
+
+        function getClauseRows() {
+            return [...document.querySelectorAll(".clause-entry")];
+        }
+
+        function addClause(value = "") {
+            const wrapper = document.createElement("div");
+            wrapper.className = "entry clause-entry";
+
+            const header = document.createElement("div");
+            header.className = "entry-top";
+
+            const label = document.createElement("label");
+            label.textContent = "Paragraf";
+
+            const textarea = document.createElement("textarea");
+            textarea.placeholder = "Wpisz treść paragrafu…";
+            textarea.value = value;
+            textarea.addEventListener("input", () => {
+                renderPreview();
+                saveState();
+            });
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "remove";
+            removeButton.textContent = "Usuń";
+            removeButton.addEventListener("click", () => {
+                wrapper.remove();
+                renumberClauses();
+                renderPreview();
+                saveState();
+            });
+
+            header.append(label, removeButton);
+            wrapper.append(header, textarea);
+            $("clauses").append(wrapper);
+            renumberClauses();
+            renderPreview();
+        }
+
+        function renumberClauses() {
+            getClauseRows().forEach((row, index) => {
+                row.querySelector("label").textContent = `§ ${index + 1}.`;
+            });
+        }
+
+        function getValue(id) {
+            return $(id).value.trim();
+        }
+
+        function getSelectedOrgan() {
+            if ($("organ").value === "rada") {
+                return {
+                    name: "Rada",
+                    genitive: "Rady",
+                };
+            }
+
+            return {
+                name: "Komenda",
+                genitive: "Komendy",
+            };
+        }
+
+        function renderPreview() {
+            const date = getDateParts($("date").value);
+            const number = getValue("number") || "…";
+            const city = getValue("city");
+            const meetingDate = formatPolishDate($("meetingDate").value || $("date").value);
+            const issueDate = formatPolishDate($("date").value);
+            const meetingPlace = getValue("placeMeeting") || city;
+            const organ = getSelectedOrgan();
+            const basis = getValue("basis");
+            const preamble = getValue("preamble");
+            const header = ORGANIZATIONAL_HEADER.map(escapeHtml).join("<br>");
+
+            let html = `
+                <div class="place">
+                    ${city ? `${escapeHtml(city)}, ` : ""}${date.day}.${date.month}.${date.year} r.
+                </div>
+                <div class="masthead">${header}</div>
+                <div class="title">
+                    UCHWAŁA NR ${escapeHtml(number)}/${date.year}<br>
+                    ${escapeHtml(organ.genitive)} Gliwickiego Szczepu „Twierdza”<br>
+                    z dnia ${escapeHtml(issueDate)}
+                </div>
+                <div class="matter">
+                    w sprawie ${escapeHtml(getValue("subject") || "[przedmiot uchwały]")}
+                </div>
+                <div class="opening">
+                    ${basis ? `${escapeHtml(basis).replace(/\n/g, "<br>")} ` : ""}
+                    ${escapeHtml(organ.name)} Gliwickiego Szczepu „Twierdza”
+                    ${preamble ? `, ${escapeHtml(preamble).replace(/\n/g, "<br>")}` : ""}
+                    uchwala, co następuje:
+                </div>
+            `;
+
+            getClauseRows().forEach((row, index) => {
+                const text = row.querySelector("textarea").value.trim();
+                if (!text) return;
+
+                html += `
+                    <div class="clause">
+                        <strong>§ ${index + 1}.</strong>
+                        ${escapeHtml(text).replace(/\n/g, "<br>")}
+                    </div>
+                `;
+            });
+
+            const votes = {
+                yes: getValue("votedYes"),
+                no: getValue("votedNo"),
+                abstentions: getValue("votedAbstain"),
+            };
+            const hasVotes = votes.yes !== "" && votes.no !== "" && votes.abstentions !== "";
+            const voteText = hasVotes
+                ? `<p>Wynik głosowania: ${votes.yes} głosów „za”, ${votes.no} głosów „przeciw”, ${votes.abstentions} głosów wstrzymujących się.</p>`
+                : "";
+
+            html += `
+                <div class="meeting">
+                    Uchwałę podjęto na posiedzeniu ${escapeHtml(organ.genitive)}
+                    Gliwickiego Szczepu „Twierdza” w dniu ${escapeHtml(meetingDate)}
+                    ${meetingPlace ? `w ${escapeHtml(meetingPlace)}` : ""}.<br>
+                    ${voteText}
+                </div>
+                <div class="signatures">
+                    <div>
+                        <div class="signline"></div>
+                        pwd. Gabriel Korzeniowski<br>
+                        Protokolant
+                    </div>
+                    <div>
+                        <div class="signline"></div>
+                        phm. Zofia Młotkowska<br>
+                        Komendant Szczepu
+                    </div>
+                </div>
+            `;
+
+            const attachment = getValue("attachment");
+            if (attachment) {
+                html += `
+                    <div class="attachment">
+                        Załącznik: ${escapeHtml(attachment)}.
+                    </div>
+                `;
+            }
+
+            $("preview").innerHTML = html;
+        }
+
+        function saveState() {
+            try {
+                const state = { fields: {}, clauses: [] };
+                const fields = document.querySelectorAll(
+                    ".controls input, .controls select, .controls textarea"
+                );
+
+                fields.forEach((field) => {
+                    if (field.id) state.fields[field.id] = field.value;
+                });
+
+                state.clauses = getClauseRows().map((row) => {
+                    return row.querySelector("textarea").value;
+                });
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (error) {
+                // Generator działa także wtedy, gdy przeglądarka blokuje localStorage.
+            }
+        }
+
+        function restoreState() {
+            try {
+                let saved = localStorage.getItem(STORAGE_KEY);
+
+                if (!saved) {
+                    const previousSaved = localStorage.getItem(PREVIOUS_STORAGE_KEY);
+                    if (previousSaved) {
+                        const previousState = JSON.parse(previousSaved);
+
+                        // Nie przywracaj starej podstawy; pole ma zacząć od szarej podpowiedzi.
+                        if (previousState.fields) delete previousState.fields.basis;
+
+                        saved = JSON.stringify(previousState);
+                        localStorage.setItem(STORAGE_KEY, saved);
+                    }
+                }
+
+                if (!saved) return;
+                const state = JSON.parse(saved);
+                if (state.fields) {
+                    Object.entries(state.fields).forEach(([id, value]) => {
+                        if ($(id)) $(id).value = String(value);
+                    });
+                }
+
+                if (Array.isArray(state.clauses)) {
+                    state.clauses.forEach((text) => addClause(String(text)));
+                }
+            } catch (error) {
+                // Nieprawidłowy zapis nie blokuje działania generatora.
+            }
+        }
+
+        function copyToWord() {
+            const preview = $("preview");
+
+            try {
+                if (navigator.clipboard && window.ClipboardItem) {
+                    const htmlContent = `
+                        <div style="font-family: Times New Roman, serif; font-size: 12pt; line-height: 1.35">
+                            ${preview.innerHTML}
+                        </div>
+                    `;
+                    const clipboardItem = new ClipboardItem({
+                        "text/html": new Blob([htmlContent], { type: "text/html" }),
+                        "text/plain": new Blob([preview.innerText], { type: "text/plain" }),
+                    });
+
+                    navigator.clipboard.write([clipboardItem]).then(() => {
+                        $("status").textContent =
+                            "Skopiowano uchwałę. Wklej ją do Worda skrótem Ctrl+V lub Cmd+V.";
+                    });
+                    return;
+                }
+
+                const range = document.createRange();
+                range.selectNodeContents(preview);
+
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                document.execCommand("copy");
+                selection.removeAllRanges();
+
+                $("status").textContent =
+                    "Skopiowano uchwałę. Wklej ją do Worda skrótem Ctrl+V lub Cmd+V.";
+            } catch (error) {
+                $("status").textContent =
+                    "Nie udało się skopiować automatycznie. Zaznacz podgląd i skopiuj ręcznie.";
+            }
+        }
+
+        function clearForm() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (error) {
+                // Formularz można wyczyścić także bez dostępu do localStorage.
+            }
+
+            document
+                .querySelectorAll(".controls input, .controls select, .controls textarea")
+                .forEach((field) => {
+                    if (field.id === "date") {
+                        field.value = getToday();
+                    } else if (field.id === "organ") {
+                        field.value = "komenda";
+                    } else if (field.id === "number") {
+                        field.value = "1";
+                    } else {
+                        field.value = "";
+                    }
+                });
+
+            $("clauses").innerHTML = "";
+            addClause();
+            $("status").textContent = "Formularz wyczyszczony.";
+            renderPreview();
+            saveState();
+        }
+
+        document
+            .querySelectorAll(".controls input, .controls select, .controls textarea")
+            .forEach((field) => {
+                field.addEventListener("input", () => {
+                    renderPreview();
+                    saveState();
+                });
+                field.addEventListener("change", () => {
+                    renderPreview();
+                    saveState();
+                });
+            });
+
+        $("addClause").addEventListener("click", () => {
+            addClause();
+            saveState();
+        });
+        $("copy").addEventListener("click", copyToWord);
+        $("print").addEventListener("click", () => window.print());
+        $("clear").addEventListener("click", clearForm);
+
+        restoreState();
+        if (!getClauseRows().length) addClause();
+        renderPreview();
+    </script>
+</body>
+</html>
