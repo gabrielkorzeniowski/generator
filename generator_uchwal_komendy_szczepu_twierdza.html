@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator uchwał Gliwickiego Szczepu Twierdza</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#222;background:#f4f5f6}*{box-sizing:border-box}body{margin:0;padding:24px}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1.05fr);gap:22px;align-items:start}.panel{background:#fff;border:1px solid #ddd;padding:20px}h1{font-size:22px;margin:0 0 8px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:16px 0 8px}label{display:block;font-size:13px;margin:10px 0 5px}input[type=text],input[type=date],select,textarea{width:100%;padding:9px;border:1px solid #bbb;font:inherit;background:#fff}textarea{min-height:64px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.muted{font-size:12px;color:#666;line-height:1.45}.section{border-top:1px solid #ddd;padding:12px 0}.entry{border-left:2px solid #ddd;padding:8px 0 8px 12px;margin:8px 0}.entry-top{display:flex;align-items:center;gap:8px}.entry-top label{font-weight:bold;flex:1;margin:0}.entry-top input{width:90px;padding:7px;border:1px solid #bbb;font:inherit}.buttons{margin-top:12px}button{border:1px solid #555;background:#222;color:#fff;padding:9px 13px;font:inherit;cursor:pointer;margin:5px 4px 5px 0}button.secondary{background:#fff;color:#222}button.remove{padding:5px 8px;background:#fff;color:#922;border-color:#c99}.paper{font-family:"Times New Roman",serif;background:#fff;color:#000;padding:38px 42px;min-height:760px;line-height:1.35;font-size:12pt}.paper .place{text-align:right;margin-bottom:18px}.paper .masthead{text-align:left}.paper .title{text-align:center;font-weight:bold;margin:20px 0}.paper .matter{text-align:center;font-weight:bold;margin:16px 0 24px}.paper .opening{margin:12px 0}.paper .clause{margin:10px 0 10px 18px;text-indent:-18px}.paper .meeting{font-size:10pt;margin-top:22px}.paper .signatures{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:48px;text-align:center;font-size:10pt}.paper .signline{margin-bottom:5px}.paper .attachment{font-size:10pt;margin-top:22px}.paper p{margin:5px 0}.paper .blank{color:#777;font-style:italic}.paper strong{font-weight:bold}@media(max-width:850px){body{padding:10px}.app{grid-template-columns:1fr}.paper{padding:24px}.grid{grid-template-columns:1fr}}
+@media print{body{padding:0;background:#fff}.app{display:block;max-width:none}.controls,.preview-title{display:none!important}.panel{border:0;padding:0}.paper{padding:0;min-height:0;font-size:12pt}.paper .blank{color:#000}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="panel controls">
+<h1>Generator uchwał Gliwickiego Szczepu Twierdza</h1>
+<p class="muted">Uzupełnij dane i treść paragrafów. Podgląd po prawej aktualizuje się na bieżąco. Wpisy są zapisywane lokalnie w tej przeglądarce.</p>
+<div class="grid">
+<div><label for="organ">Organ podejmujący uchwałę</label><select id="organ"><option value="komenda">Komenda Szczepu</option><option value="rada">Rada Szczepu</option></select></div>
+<div><label for="number">Numer uchwały</label><input id="number" type="text" value="1"></div>
+<div><label for="date">Data podjęcia</label><input id="date" type="date"></div>
+<div><label for="city">Miejscowość</label><input id="city" type="text" placeholder="np. Warszawa"></div>
+<div><label for="yearMode">Rok w numerze</label><input id="yearMode" type="text" value="z daty" readonly></div>
+
+<div><label for="meetingDate">Data posiedzenia (jeśli inna)</label><input id="meetingDate" type="date"></div>
+</div>
+<label for="subject">W sprawie</label><input id="subject" type="text" placeholder="np. przyjęcia planu pracy szczepu na rok harcerski 2026/2027">
+<label for="basis">Podstawa / umocowanie (np. paragraf Konstytucji Szczepu)</label><textarea id="basis" placeholder="Wpisz właściwą podstawę zgodną z Konstytucją Szczepu."></textarea>
+<label for="preamble">Wprowadzenie przed paragrafami (opcjonalnie)</label><textarea id="preamble" placeholder="np. po zapoznaniu się z projektem planu pracy"></textarea>
+<div class="section"><h3>Treść uchwały</h3><p class="muted">Dodawaj paragrafy i wpisuj ich treść. Numeracja aktualizuje się automatycznie.</p><div id="clauses"></div><button id="addClause" type="button" class="secondary">+ Dodaj paragraf</button></div>
+<div class="grid">
+<div><label for="votedYes">Głosy „za”</label><input id="votedYes" type="text" placeholder="liczba"></div>
+<div><label for="votedNo">Głosy „przeciw”</label><input id="votedNo" type="text" placeholder="liczba"></div>
+<div><label for="votedAbstain">Głosy wstrzymujące się</label><input id="votedAbstain" type="text" placeholder="liczba"></div>
+<div><label for="placeMeeting">Miejsce posiedzenia</label><input id="placeMeeting" type="text" placeholder="miejscowość / miejsce"></div>
+</div>
+<label for="attachment">Załącznik (opcjonalnie)</label><input id="attachment" type="text" placeholder="np. Plan pracy Szczepu na rok harcerski 2026/2027">
+<div class="grid">
+</div>
+<div class="buttons"><button id="copy">Kopiuj uchwałę do Worda</button><button id="print" class="secondary">Drukuj / Zapisz jako PDF</button><button id="clear" class="secondary">Wyczyść formularz</button></div>
+<p id="status" class="muted" aria-live="polite"></p>
+<p class="muted">To wzór redakcyjny. Sprawdź przed użyciem, czy podstawa i tryb podjęcia uchwały są zgodne z Konstytucją Szczepu oraz właściwymi dokumentami ZHP.</p>
+</section>
+<section class="panel"><h2 class="preview-title">Podgląd dokumentu</h2><div id="preview" class="paper"></div></section>
+</div>
+<script>
+const $=id=>document.getElementById(id);const KEY='twierdza_uchwala_generator_v1';
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+$('date').value=today();
+function dateParts(value){const d=value?new Date(value+'T12:00:00'):new Date();return {day:String(d.getDate()).padStart(2,'0'),month:String(d.getMonth()+1).padStart(2,'0'),year:d.getFullYear()}}
+function polishDate(value){if(!value)return '[data]';const d=new Date(value+'T12:00:00');const months=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} r.`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function clauseRows(){return [...document.querySelectorAll('.clause-entry')]}
+function addClause(value=''){const wrap=document.createElement('div');wrap.className='entry clause-entry';const head=document.createElement('div');head.className='entry-top';const label=document.createElement('label');label.textContent='Paragraf';const ta=document.createElement('textarea');ta.placeholder='Wpisz treść paragrafu…';ta.value=value;ta.addEventListener('input',()=>{render();save()});const rm=document.createElement('button');rm.type='button';rm.className='remove';rm.textContent='Usuń';rm.onclick=()=>{wrap.remove();renumber();render();save()};head.append(label,rm);wrap.append(head,ta);$('clauses').append(wrap);renumber();render()}
+function renumber(){clauseRows().forEach((row,i)=>row.querySelector('label').textContent=`§ ${i+1}.`)}
+function val(id){return $(id).value.trim()}
+function render(){const date=dateParts($('date').value),name='Gliwicki Szczep Twierdza';const organ=$('organ').value==='rada'?'Rada Szczepu':'Komenda Szczepu';const organGen=$('organ').value==='rada'?'Rady Szczepu':'Komendy Szczepu';const num=val('number')||'…';const city=val('city');const fullDate=polishDate($('date').value);const meeting=polishDate($('meetingDate').value||$('date').value);const place=val('placeMeeting')||city;const chain='Chorągiew Śląska<br>Hufiec ZHP Ziemi Gliwickiej';const basis=val('basis');const pre=val('preamble');
+let html=`<div class="place">${city?esc(city)+', ':''}${date.day}.${date.month}.${date.year} r.</div><div class="masthead">ZWIĄZEK HARCERSTWA POLSKIEGO${chain?'<br>'+chain:''}<br>Szczep „${esc(name)}”</div><div class="title">UCHWAŁA NR ${esc(num)}/${date.year}<br>${esc(organGen)} „${esc(name)}”<br>z dnia ${esc(fullDate)}</div><div class="matter">w sprawie ${esc(val('subject')||'[przedmiot uchwały]')}</div><div class="opening">${basis?esc(basis).replace(/\n/g,'<br>')+' ':''}${esc(organ)} „${esc(name)}”${pre?', '+esc(pre).replace(/\n/g,'<br>'):''} uchwala, co następuje:</div>`;
+clauseRows().forEach((row,i)=>{const text=row.querySelector('textarea').value.trim();if(text)html+=`<div class="clause"><strong>§ ${i+1}.</strong> ${esc(text).replace(/\n/g,'<br>')}</div>`});
+const yes=val('votedYes'),no=val('votedNo'),abst=val('votedAbstain');const vote=(yes||no||abst)?`<p>Wynik głosowania: ${yes||'—'} głosów „za”, ${no||'—'} głosów „przeciw”, ${abst||'—'} głosów wstrzymujących się.</p>`:'<p class="blank">Wynik głosowania: [uzupełnij, jeśli odnotowywany]</p>';
+html+=`<div class="meeting">Uchwałę podjęto na posiedzeniu ${esc(organ)} „${esc(name)}” w dniu ${esc(meeting)}${place?' w '+esc(place):''}.<br>${vote}</div><div class="signatures"><div><div class="signline">........................................</div>pwd. Gabriel Korzeniowski<br>Protokolant</div><div><div class="signline">........................................</div>phm. Zofia Młotkowska<br>Komendantka Szczepu</div></div>`;
+if(val('attachment'))html+=`<div class="attachment">Załącznik: ${esc(val('attachment'))}.</div>`;$('preview').innerHTML=html}
+function save(){try{const data={fields:{}};document.querySelectorAll('.controls input,.controls select,.controls textarea').forEach(el=>{if(el.id)data.fields[el.id]=el.value});data.clauses=clauseRows().map(r=>r.querySelector('textarea').value);localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function restore(){try{const data=JSON.parse(localStorage.getItem(KEY)||'null');if(!data)return;if(data.fields)Object.entries(data.fields).forEach(([id,value])=>{if($(id))$(id).value=String(value)});if(Array.isArray(data.clauses))data.clauses.forEach(text=>addClause(String(text)))}catch(e){}}
+document.querySelectorAll('.controls input,.controls select,.controls textarea').forEach(el=>el.addEventListener('input',()=>{render();save()}));$('date').addEventListener('change',()=>{render();save()});$('meetingDate').addEventListener('change',()=>{render();save()});$('addClause').onclick=()=>{addClause();save()};
+$('copy').onclick=async()=>{const node=$('preview');try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([`<div style="font-family:Times New Roman,serif;font-size:12pt;line-height:1.35">${node.innerHTML}</div>`],{type:'text/html'}),'text/plain':new Blob([node.innerText],{type:'text/plain'})})])}else{const range=document.createRange();range.selectNodeContents(node);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);document.execCommand('copy');sel.removeAllRanges()}$('status').textContent='Skopiowano uchwałę. Wklej ją do Worda skrótem Ctrl+V lub Cmd+V.'}catch(e){$('status').textContent='Kopiowanie automatyczne nie powiodło się. Zaznacz podgląd i skopiuj ręcznie.'}};
+$('print').onclick=()=>window.print();$('clear').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}document.querySelectorAll('.controls input,.controls select,.controls textarea').forEach(el=>{if(el.id==='date')el.value=today();else if(el.id==='organ')el.value='komenda';else if(el.id==='number')el.value='1';else if(el.id==='yearMode')el.value='z daty';else el.value=''});$('clauses').innerHTML='';addClause();$('status').textContent='Formularz wyczyszczony.';render();save()};
+restore();if(!clauseRows().length)addClause();render();
+</script>
+</body>
+</html>
