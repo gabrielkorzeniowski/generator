@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator rozkazów szczepowych – Twierdza</title>
+
+<style>
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
+    background: #f4f5f6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+}
+
+.app {
+    max-width: 1200px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.1fr);
+    gap: 22px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 22px;
+    margin: 0 0 18px;
+}
+
+h2 {
+    font-size: 17px;
+    margin: 0 0 14px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin: 10px 0 5px;
+}
+
+input[type="text"],
+input[type="date"],
+textarea {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #bbb;
+    font: inherit;
+    background: white;
+}
+
+textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+
+button {
+    border: 1px solid #555;
+    background: #222;
+    color: white;
+    padding: 9px 13px;
+    font: inherit;
+    cursor: pointer;
+    margin: 5px 4px 5px 0;
+}
+
+button.secondary {
+    background: white;
+    color: #222;
+}
+
+button.remove {
+    padding: 4px 8px;
+    background: white;
+    color: #922;
+    border-color: #c99;
+}
+
+.section {
+    border-top: 1px solid #ddd;
+    padding: 12px 0;
+}
+
+.sectionhead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sectionhead label {
+    margin: 0;
+    font-weight: bold;
+    flex: 1;
+}
+
+.entry {
+    border-left: 2px solid #ddd;
+    padding: 8px 0 8px 12px;
+    margin: 8px 0;
+}
+
+.muted {
+    font-size: 12px;
+    color: #666;
+}
+
+/* Podgląd i dokument do Worda */
+.paper {
+    font-family: "Times New Roman", serif;
+    background: white;
+    color: black;
+    padding: 34px 38px;
+    min-height: 700px;
+    line-height: 1.35;
+    font-size: 12px;
+    white-space: normal;
+}
+
+.paper .place {
+    text-align: right;
+    margin-bottom: 16px;
+}
+
+.paper .masthead {
+    text-align: left;
+}
+
+.paper .title {
+    text-align: center;
+    font-weight: bold;
+    margin: 18px 0;
+}
+
+.paper .greeting {
+    margin: 18px 0;
+}
+
+.paper .main-point {
+    font-size: 12px;
+    margin: 12px 0 5px;
+    font-weight: normal;
+}
+
+.paper .sub-point {
+    font-size: 12px;
+    margin: 8px 0 4px 24px;
+    font-weight: normal;
+}
+
+.paper p {
+    font-size: 12px;
+    margin: 4px 0;
+}
+
+.paper p.entry-sub {
+    margin-left: 48px;
+}
+
+.paper .signature {
+    text-align: right;
+    margin-top: 32px;
+    font-size: 12px;
+}
+
+.paper .signature strong {
+    display: block;
+}
+
+@media (max-width: 800px) {
+    body {
+        padding: 10px;
+    }
+
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .paper {
+        padding: 22px;
+    }
+}
+
+/* Ustawienia wydruku / zapisu do PDF */
+@media print {
+    @page {
+        size: A4;
+        margin: 20mm;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: white;
+    }
+
+    .app {
+        display: block;
+        max-width: none;
+    }
+
+    .controls,
+    h2 {
+        display: none !important;
+    }
+
+    .panel {
+        border: none;
+        padding: 0;
+    }
+
+    .paper {
+        padding: 0;
+        min-height: 0;
+        width: 100%;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .paper .main-point,
+    .paper .sub-point,
+    .paper p,
+    .paper .signature {
+        font-size: 12px;
+    }
+
+    .paper .main-point,
+    .paper .sub-point,
+    .paper p {
+        break-inside: avoid;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<section class="panel controls">
+    <h1>Generator rozkazów szczepowych</h1>
+
+    <label for="number">Numer rozkazu (bez roku)</label>
+    <input id="number" type="text" value="LX" placeholder="np. L2">
+
+    <label for="date">Data rozkazu</label>
+    <input id="date" type="date">
+
+    <label for="place">Miejscowość</label>
+    <input id="place" type="text" value="Gliwice" placeholder="Wpisz miejscowość">
+
+    <p class="muted">
+        Data ustawia się automatycznie na dziś. Możesz ją zmienić.
+        Rok numeru rozkazu pobierany jest z daty.
+        Wpisane dane i treść zapisują się automatycznie w tej przeglądarce.
+    </p>
+
+    <div id="sections"></div>
+
+    <button id="copy">Kopiuj rozkaz do Worda</button>
+    <button class="secondary" id="selectAll">Zaznacz wszystkie punkty</button>
+    <button class="secondary" id="clear">Wyczyść treść</button>
+    <button class="secondary" id="pdf">Generuj PDF</button>
+    <button class="secondary" id="reset">Resetuj formularz</button>
+
+    <p id="status" class="muted" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+    <h2>Podgląd dokumentu</h2>
+    <div id="preview" class="paper"></div>
+</section>
+
+</div>
+
+<script>
+const defs = [
+    {
+        n: 1,
+        title: "Uchwały, zarządzenia, decyzje",
+        subs: [
+            ["1.1", "Uchwały Rady Szczepu"],
+            ["1.2", "Zarządzenia"]
+        ]
+    },
+    {
+        n: 2,
+        title: "Zwolnienia",
+        subs: [
+            ["2.1", "Zmiany w składzie rady szczepu"],
+            ["2.2", "Zwolnienia z funkcji"],
+            ["2.3", "Zwolnienia z członkostwa w szczepie"],
+            ["2.4", "Przeniesienia"],
+            ["2.5", "Rozwiązania"]
+        ]
+    },
+    {
+        n: 3,
+        title: "Mianowania",
+        subs: [
+            ["3.1", "Powołanie w skład rady szczepu"],
+            ["3.2", "Powołania"],
+            ["3.3", "Mianowania funkcyjnych/kadry szczepu"]
+        ]
+    },
+    {
+        n: 4,
+        title: "Zatwierdzenia",
+        subs: [
+            ["4.1", "Zatwierdzenie składu rady szczepu"],
+            ["4.2", "Zatwierdzenie składu zespołów"]
+        ]
+    },
+    {
+        n: 5,
+        title: "Przyznanie stopni, sprawności, uprawnień, odznak i zaliczenie zadań",
+        subs: []
+    },
+    {
+        n: 6,
+        title: "Pochwały, nagrody i wyróżnienia",
+        subs: []
+    },
+    {
+        n: 7,
+        title: "Upomnienia i kary",
+        subs: []
+    },
+    {
+        n: 8,
+        title: "Sprawy różne",
+        subs: []
+    }
+];
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "twierdza_rozkaz_szczepowy_generator_v1";
+let isRestoring = false;
+
+const today = new Date();
+
+$("date").value =
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+function dateParts() {
+    const d = $("date").value
+        ? new Date($("date").value + "T12:00:00")
+        : new Date();
+
+    return {
+        day: String(d.getDate()).padStart(2, "0"),
+        month: String(d.getMonth() + 1).padStart(2, "0"),
+        year: d.getFullYear()
+    };
+}
+
+function addEntry(container) {
+    const wrap = document.createElement("div");
+    wrap.className = "entry";
+
+    const ta = document.createElement("textarea");
+    ta.placeholder = "Wpisz treść punktu…";
+    ta.addEventListener("input", () => {
+        render();
+        saveState();
+    });
+
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "remove";
+    rm.textContent = "Usuń wpis";
+
+    rm.onclick = () => {
+        wrap.remove();
+        render();
+        saveState();
+    };
+
+    wrap.append(ta, rm);
+    container.append(wrap);
+
+    render();
+    saveState();
+}
+
+function build() {
+    const root = $("sections");
+
+    defs.forEach((d, i) => {
+        const sec = document.createElement("div");
+        sec.className = "section";
+
+        const head = document.createElement("div");
+        head.className = "sectionhead";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.id = "sec" + i;
+        cb.addEventListener("change", () => {
+            render();
+            saveState();
+        });
+
+        const lab = document.createElement("label");
+        lab.htmlFor = cb.id;
+        lab.textContent = d.n + ". " + d.title;
+
+        head.append(cb, lab);
+        sec.append(head);
+
+        if (d.subs.length) {
+            d.subs.forEach((s, j) => {
+                const sub = document.createElement("div");
+                sub.className = "section";
+
+                const sh = document.createElement("div");
+                sh.className = "sectionhead";
+
+                const scb = document.createElement("input");
+                scb.type = "checkbox";
+                scb.id = `sub${i}_${j}`;
+
+                scb.addEventListener("change", () => {
+                    if (scb.checked) cb.checked = true;
+                    render();
+                    saveState();
+                });
+
+                const sl = document.createElement("label");
+                sl.htmlFor = scb.id;
+                sl.textContent = s[0] + ". " + s[1];
+
+                const add = document.createElement("button");
+                add.type = "button";
+                add.className = "secondary";
+                add.textContent = "+ wpis";
+
+                const entries = document.createElement("div");
+                entries.id = `entries${i}_${j}`;
+
+                add.onclick = () => {
+                    scb.checked = true;
+                    cb.checked = true;
+                    addEntry(entries);
+                };
+
+                sh.append(scb, sl, add);
+                sub.append(sh, entries);
+                sec.append(sub);
+            });
+        } else {
+            const add = document.createElement("button");
+            add.type = "button";
+            add.className = "secondary";
+            add.textContent = "+ wpis";
+
+            const entries = document.createElement("div");
+            entries.id = `entries${i}`;
+
+            add.onclick = () => {
+                cb.checked = true;
+                addEntry(entries);
+            };
+
+            sec.append(add, entries);
+        }
+
+        root.append(sec);
+    });
+}
+
+function esc(s) {
+    return s.replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function render() {
+    const { day, month, year } = dateParts();
+    const place = $("place").value.trim() || "…";
+
+    let out = `
+        <div class="place">
+            ${esc(place)}, ${day}.${month}.${year} r.
+        </div>
+
+        <div class="masthead">
+            ZHP, Chorągiew Śląska<br>
+            Hufiec Ziemi Gliwickiej<br>
+            Komendantka Gliwickiego<br>
+            Szczepu “Twierdza”
+        </div>
+
+        <div class="title">
+            Rozkaz ${esc($("number").value.trim() || "…")}/${year}
+        </div>
+
+        <div class="greeting">
+            Zuchy, druhny i druhowie!
+        </div>
+    `;
+
+    defs.forEach((d, i) => {
+        const top = $("sec" + i);
+
+        if (!top.checked) return;
+
+        let content = "";
+
+        if (d.subs.length) {
+            d.subs.forEach((s, j) => {
+                const cb = $(`sub${i}_${j}`);
+
+                if (!cb.checked) return;
+
+                const vals = [
+                    ...$(`entries${i}_${j}`).querySelectorAll("textarea")
+                ]
+                    .map(x => x.value.trim())
+                    .filter(Boolean);
+
+                if (vals.length) {
+                    content += `
+                        <h4 class="sub-point">
+                            ${s[0]}. ${esc(s[1])}
+                        </h4>
+                    `;
+
+                    content += vals.map((v, k) => `
+                        <p class="entry-sub">
+                            ${s[0]}.${k + 1}. ${esc(v).replace(/\n/g, "<br>")}
+                        </p>
+                    `).join("");
+                }
+            });
+        } else {
+            const vals = [
+                ...$(`entries${i}`).querySelectorAll("textarea")
+            ]
+                .map(x => x.value.trim())
+                .filter(Boolean);
+
+            if (vals.length) {
+                content = vals.map((v, k) => `
+                    <p class="entry-sub">
+                        ${d.n}.${k + 1}. ${esc(v).replace(/\n/g, "<br>")}
+                    </p>
+                `).join("");
+            }
+        }
+
+        if (content) {
+            out += `
+                <h4 class="main-point">
+                    ${d.n}. ${esc(d.title)}
+                </h4>
+                ${content}
+            `;
+        }
+    });
+
+    out += `
+        <div class="signature">
+            Czuwaj!<br><br>
+            <strong>(-) phm. Zofia Młotkowska</strong>
+            Komendantka Gliwickiego Szczepu “Twierdza”
+        </div>
+    `;
+
+    $("preview").innerHTML = out;
+}
+
+function collectState() {
+    return {
+        number: $("number").value,
+        date: $("date").value,
+        place: $("place").value,
+        checkboxes: [
+            ...document.querySelectorAll('#sections input[type="checkbox"]')
+        ].map(input => input.checked),
+        entries: [
+            ...document.querySelectorAll('[id^="entries"]')
+        ].map(container => [
+            ...container.querySelectorAll("textarea")
+        ].map(textarea => textarea.value))
+    };
+}
+
+function saveState() {
+    if (isRestoring) return;
+
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+        $("status").textContent = "Zmiany zapisane automatycznie w tej przeglądarce.";
+    } catch (error) {
+        $("status").textContent =
+            "Przeglądarka nie pozwoliła zapisać danych. Skopiuj treść przed zamknięciem strony.";
+    }
+}
+
+function restoreState() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+
+        const state = JSON.parse(saved);
+        isRestoring = true;
+
+        if (typeof state.number === "string") $("number").value = state.number;
+        if (typeof state.date === "string" && state.date) $("date").value = state.date;
+        if (typeof state.place === "string") $("place").value = state.place;
+
+        const containers = [...document.querySelectorAll('[id^="entries"]')];
+        if (Array.isArray(state.entries)) {
+            containers.forEach((container, index) => {
+                const values = Array.isArray(state.entries[index])
+                    ? state.entries[index]
+                    : [];
+
+                values.forEach(value => {
+                    addEntry(container);
+                    const fields = container.querySelectorAll("textarea");
+                    fields[fields.length - 1].value = String(value ?? "");
+                });
+            });
+        }
+
+        if (Array.isArray(state.checkboxes)) {
+            const checkboxes = [
+                ...document.querySelectorAll('#sections input[type="checkbox"]')
+            ];
+            checkboxes.forEach((checkbox, index) => {
+                checkbox.checked = Boolean(state.checkboxes[index]);
+            });
+        }
+
+        isRestoring = false;
+        $("status").textContent = "Odtworzono automatycznie zapisane dane.";
+    } catch (error) {
+        isRestoring = false;
+        // Błędny lub niedostępny zapis nie blokuje działania generatora.
+    }
+}
+
+$("date").addEventListener("change", () => {
+    render();
+    saveState();
+});
+$("number").addEventListener("input", () => {
+    render();
+    saveState();
+});
+$("place").addEventListener("input", () => {
+    render();
+    saveState();
+});
+
+$("selectAll").onclick = () => {
+    document.querySelectorAll('#sections input[type="checkbox"]')
+        .forEach(x => x.checked = true);
+
+    render();
+    saveState();
+};
+
+$("clear").onclick = () => {
+    document.querySelectorAll('#sections input[type="checkbox"]')
+        .forEach(x => x.checked = false);
+
+    document.querySelectorAll("#sections textarea")
+        .forEach(x => x.value = "");
+
+    render();
+    saveState();
+
+    $("status").textContent = "Wyczyszczono treść. Pozostałe dane formularza zapisano.";
+};
+
+$("copy").onclick = async () => {
+    const node = $("preview");
+
+    try {
+        const html = node.innerHTML;
+
+        if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+                new ClipboardItem({
+                    "text/html": new Blob([html], {
+                        type: "text/html"
+                    }),
+                    "text/plain": new Blob([node.innerText], {
+                        type: "text/plain"
+                    })
+                })
+            ]);
+        } else {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+
+            document.execCommand("copy");
+            sel.removeAllRanges();
+        }
+
+        $("status").textContent =
+            "Skopiowano. Wklej do Worda skrótem Ctrl+V lub Cmd+V.";
+
+    } catch (e) {
+        $("status").textContent =
+            "Nie udało się skopiować automatycznie. Zaznacz tekst podglądu i skopiuj ręcznie.";
+    }
+};
+
+$("pdf").onclick = () => {
+    window.print();
+};
+
+$("reset").onclick = () => {
+    if (confirm("Czy na pewno zresetować formularz? Wszystkie wpisane dane zostaną usunięte.")) {
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+            // Formularz nadal można zresetować, nawet gdy zapis jest niedostępny.
+        }
+        location.reload();
+    }
+};
+
+build();
+restoreState();
+render();
+window.addEventListener("pagehide", saveState);
+</script>
+
+</body>
+</html>
